@@ -1,0 +1,41 @@
+import os
+import re
+
+def bulk_rename_images(folder_path, prefix="product", start_num=1, extension=None):
+    """
+    Bulk renames product image files in a given folder.
+    
+    Args:
+        folder_path (str): Path to the folder containing image files.
+        prefix (str): Prefix for renamed files (default = 'product').
+        start_num (int): Starting number for renamed files.
+        extension (str): Force all files to this extension (e.g., '.jpg'). 
+                         If None, keeps original extension.
+    """
+    # Get all files in the folder
+    files = os.listdir(folder_path)
+    
+    # Filter only image-like files
+    image_files = [f for f in files if re.search(r'\.(jpg|jpeg|png|gif|webp|bmp)$', f, re.IGNORECASE)]
+    
+    count = start_num
+    
+    for old_name in sorted(image_files):
+        old_path = os.path.join(folder_path, old_name)
+        
+        # Keep or change extension
+        ext = extension if extension else os.path.splitext(old_name)[1].lower()
+        
+        # Create new filename
+        new_name = f"{prefix}_{count:03d}{ext}"  # zero-padded numbering
+        new_path = os.path.join(folder_path, new_name)
+        
+        # Rename the file
+        os.rename(old_path, new_path)
+        print(f"Renamed: {old_name} → {new_name}")
+        
+        count += 1
+
+
+# Example usage:
+# bulk_rename_images("C:/Users/YourName/Pictures/products", prefix="item", start_num=101, extension=".jpg")
